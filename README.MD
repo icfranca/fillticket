@@ -14,6 +14,7 @@ no campo de anotações do chamado aberto.
 2. Selecione o tipo de atendimento e preencha as informações solicitadas.
 3. Copie o texto gerado pelo formulário.
 4. Cole o conteúdo no campo de anotações do chamado que está tratando.
+5. Aba ReloadPage - Informe a URL, tempo e iniciar o reload para dar Reload automático em um determinado site.
 
 O formulário é um apoio ao registro: confira as informações antes de colá-las no
 chamado.

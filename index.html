@@ -372,7 +372,7 @@
       </div>
       <div class="form-actions">
         <p class="action-status" id="action-status" role="status" aria-live="polite"></p>
-        <button class="action-button" id="clear-button" type="button">Limpar página</button>
+        <button class="action-button" id="new-record-button" type="button">Novo Registro</button>
         <button class="action-button primary" id="copy-button" type="button">Copiar preenchidos</button>
       </div>
 
@@ -848,11 +848,15 @@
       generatedAttemptMessage = nextAttemptMessage;
     }
 
-    document.getElementById('management-queue-message').value =
-      'Prezado colaborador, informamos que sua solicitação de suporte entrou em fila de atendimento.\n' +
-      'Pedimos gentilmente que aguarde, pois nossa equipe entrará em contato em breve para atender sua demanda.\n\n' +
-      'Agradecemos pela compreensão.';
-    refreshManagementMessages(true);
+    function initializeManagementMessages() {
+      document.getElementById('management-queue-message').value =
+        'Prezado colaborador, informamos que sua solicitação de suporte entrou em fila de atendimento.\n' +
+        'Pedimos gentilmente que aguarde, pois nossa equipe entrará em contato em breve para atender sua demanda.\n\n' +
+        'Agradecemos pela compreensão.';
+      refreshManagementMessages(true);
+    }
+
+    initializeManagementMessages();
 
     [managementTicketNumber, managementSoftware].forEach((field) => {
       field.addEventListener('input', () => refreshManagementMessages());
@@ -957,14 +961,19 @@
       });
     });
 
-    document.getElementById('clear-button').addEventListener('click', () => {
-      if (!window.confirm('Deseja limpar os campos de atendimento, tasks e gestão?')) return;
+    document.getElementById('new-record-button').addEventListener('click', () => {
+      if (!window.confirm('Deseja iniciar um novo registro? Os dados preenchidos serão apagados.')) return;
       document.querySelectorAll('.panel:not(#panel-reload-page) input, .panel:not(#panel-reload-page) select, .panel:not(#panel-reload-page) textarea').forEach((field) => {
-        field.value = '';
+        if (field instanceof HTMLSelectElement) {
+          field.selectedIndex = 0;
+        } else {
+          field.value = field.defaultValue;
+        }
       });
       generatedContactMessage = '';
       generatedAttemptMessage = '';
-      status.textContent = 'Todos os campos foram limpos.';
+      initializeManagementMessages();
+      status.textContent = '';
     });
 
     tabs.forEach((tab, index) => {

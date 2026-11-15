@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#003087">
+  <title>Registro de atendimento | Service Desk - Callback </title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #292929;
+      background: #f5f5f5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #003087;
+      --blue-dark: #003087;
+      --orange: #ff6200;
+      --orange-dark: #b74400;
+      --border: #d6d6d6;
+      --muted: #5f5f5f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 85% 0%, rgba(255, 98, 0, .08), transparent 34rem),
+        #f5f5f5;
+    }
+
+    .topbar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      padding: 0 max(24px, calc((100% - 1180px) / 2));
+      color: #fff;
+      background: var(--blue-dark);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid var(--orange);
+      border-radius: 10px;
+      color: #111;
+      background: var(--orange);
+      font-size: 13px;
+      letter-spacing: .05em;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 42px auto 64px;
+    }
+
+    .page-heading { margin-bottom: 26px; }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--orange-dark);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--blue-dark);
+      font-size: clamp(26px, 4vw, 34px);
+      letter-spacing: -.035em;
+    }
+
+    .intro {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .workspace {
+      overflow: hidden;
+      border: 1px solid #e1e1e1;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, .08);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 20px 0;
+      border-bottom: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .tab {
+      position: relative;
+      min-height: 48px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 9px 9px 0 0;
+      color: #595959;
+      background: transparent;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      flex-shrink: 0;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab:hover { color: var(--orange-dark); }
+
+    .tab[aria-selected="true"] {
+      color: var(--blue-dark);
+      background: #fff;
+      box-shadow: inset 0 2px 0 var(--orange), 1px 0 0 var(--border), -1px 0 0 var(--border);
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .action-button {
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: #333;
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-button:hover { background: #f2f2f2; }
+
+    .action-button.primary {
+      border-color: var(--orange);
+      color: #111;
+      background: var(--orange);
+    }
+
+    .action-button.primary:hover { background: #e65500; }
+
+    .action-button:focus-visible, .tab:focus-visible {
+      outline: 3px solid rgba(255, 98, 0, .4);
+      outline-offset: 2px;
+    }
+
+    .action-status {
+      margin: 0 auto 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .panel { padding: 28px; }
+    .panel[hidden] { display: none; }
+
+    .management-sections {
+      display: grid;
+      gap: 18px;
+    }
+
+    .message-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+
+    .message-hint {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .form-columns {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .section-icon {
+      display: grid;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--blue);
+      background: #fff1e8;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 1px 0 4px;
+      color: var(--blue-dark);
+      font-size: 17px;
+      letter-spacing: -.015em;
+    }
+
+    .section-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 14px;
+    }
+
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+
+    .paired-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #333;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid #c9c9c9;
+      border-radius: 7px;
+      outline: none;
+      color: #292929;
+      background: #fff;
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    input::placeholder, textarea::placeholder { color: #777; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 98, 0, .16);
+    }
+
+    textarea {
+      min-height: 94px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .work-fields textarea { min-height: 82px; }
+    .panel-note {
+      margin: 20px 0 0;
+      padding-top: 15px;
+      border-top: 1px solid #ededed;
+      color: #666;
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      main { width: min(100% - 28px, 560px); margin-top: 30px; }
+      .form-columns { grid-template-columns: 1fr; gap: 16px; }
+      .panel { padding: 18px; }
+      .card { padding: 19px; }
+      .tabs { padding-left: 10px; }
+      .tab { padding: 0 12px; font-size: 13px; }
+      .form-actions { padding: 14px 18px; }
+    }
+
+    @media (max-width: 430px) {
+      .fields { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .paired-fields { grid-template-columns: 1fr; }
+      .topbar { min-height: 62px; padding: 0 16px; }
+      main { width: calc(100% - 24px); margin-top: 24px; }
+      .panel { padding: 13px; }
+      .card { padding: 16px; }
+      .form-actions { flex-wrap: wrap; padding: 12px 13px; }
+      .action-status { flex: 1 0 100%; }
+      .action-button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">SD</span>
+      <span>Service Desk ·  Callback</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-heading">
+      <p class="eyebrow">Preenchimento de chamados</p>
+      <h1>Registro de atendimento</h1>
+      <p class="intro">Informe os dados do usuário e as anotações de trabalho.</div>
+
+    <div class="workspace">
+      <div class="tabs" role="tablist" aria-label="Tipo de registro">
+        <button class="tab" id="tab-atendimento" type="button" role="tab" aria-selected="true" aria-controls="panel-atendimento">Atendimento</button>
+        <button class="tab" id="tab-solicitacao" type="button" role="tab" aria-selected="false" aria-controls="panel-solicitacao" tabindex="-1">Tasks e incidentes</button>
+        <button class="tab" id="tab-gestao" type="button" role="tab" aria-selected="false" aria-controls="panel-gestao" tabindex="-1">Gestão de Tasks e INC</button>
+      </div>
+      <div class="form-actions">
+        <p class="action-status" id="action-status" role="status" aria-live="polite"></p>
+        <button class="action-button" id="clear-button" type="button">Limpar página</button>
+        <button class="action-button primary" id="copy-button" type="button">Copiar preenchidos</button>
+      </div>
+
+      <section class="panel" id="panel-atendimento" role="tabpanel" aria-labelledby="tab-atendimento">
+        <div class="form-columns">
+          <section class="card" data-copy-order="2" aria-labelledby="user-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">01</span>
+              <div>
+                <h2 id="user-heading">Dados do usuário</h2>
+                <p class="section-description">Identificação e informações de contato.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field full">
+                <label for="usuario-nome">Nome</label>
+                <input id="usuario-nome" name="usuario-nome" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="usuario-funcional">Funcional</label>
+                <input id="usuario-funcional" name="usuario-funcional">
+              </div>
+              <div class="field">
+                <label for="usuario-racf">RACF</label>
+                <input id="usuario-racf" name="usuario-racf">
+              </div>
+              <div class="field">
+                <label for="usuario-telefone">Telefone</label>
+                <input id="usuario-telefone" name="usuario-telefone" type="tel" autocomplete="tel" placeholder="(DD) X XXXX-XXXX">
+              </div>
+              <div class="field full paired-fields">
+                <div class="field">
+                  <label for="horario-trabalho">Horário de trabalho</label>
+                  <input id="horario-trabalho" name="horario-trabalho" placeholder="Ex.: 08:00 às 17:00">
+                </div>
+                <div class="field">
+                  <label for="horario-pausa">Horário de pausa</label>
+                  <input id="horario-pausa" name="horario-pausa" placeholder="Ex.: 12:00 às 13:00">
+                </div>
+              </div>
+              <div class="field full">
+                <label for="localidade">Localidade</label>
+                <textarea id="localidade" name="localidade" placeholder="Em caso de chamado externo, informar o endereço completo."></textarea>
+              </div>
+              <div class="field">
+                <label for="controle-ti">Controle de TI</label>
+                <input id="controle-ti" name="controle-ti">
+              </div>
+            </div>
+          </section>
+
+          <section class="card" data-copy-order="1" aria-labelledby="notes-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">02</span>
+              <div>
+                <h2 id="notes-heading">Anotações de trabalho</h2>
+                <p class="section-description">Registre o contexto e o andamento do atendimento.</p>
+              </div>
+            </div>
+            <div class="fields work-fields">
+              <div class="field full">
+                <label for="sistema-operacional">Sistema operacional</label>
+                <select id="sistema-operacional" name="sistema-operacional">
+                  <option value="">Selecione</option>
+                  <option value="Windows">Windows</option>
+                  <option value="Linux">Linux</option>
+                  <option value="MACOS">MACOS</option>
+                  <option value="Android">Android</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="assunto-atendimento">Assunto</label>
+                <textarea id="assunto-atendimento" name="assunto-atendimento"></textarea>
+              </div>
+              <div class="field full">
+                <label for="relato-usuario">Relato do usuário</label>
+                <textarea id="relato-usuario" name="relato-usuario"></textarea>
+              </div>
+              <div class="field full">
+                <label for="causa">Causa</label>
+                <textarea id="causa" name="causa"></textarea>
+              </div>
+              <div class="field full">
+                <label for="solucao">Solução</label>
+                <textarea id="solucao" name="solucao"></textarea>
+              </div>
+              <div class="field full summary">
+                <label for="descricao-resumida">Descrição resumida</label>
+                <input id="descricao-resumida" name="descricao-resumida">
+              </div>
+              <div class="field">
+                <label for="numero-interacao">Número da interação</label>
+                <input id="numero-interacao" name="numero-interacao">
+              </div>
+              <div class="field">
+                <label for="numero-incidente">Número do incidente</label>
+                <input id="numero-incidente" name="numero-incidente">
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-solicitacao" role="tabpanel" aria-labelledby="tab-solicitacao" hidden>
+        <section class="card" data-copy-order="1" aria-labelledby="request-heading">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">03</span>
+            <div>
+              <h2 id="request-heading">Fechamento de Task/INC</h2>
+              <p class="section-description">Informe a solicitação recebida e registre as ações realizadas.</p>
+            </div>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="numero-solicitacao">Chamado</label>
+              <input id="numero-solicitacao" name="numero-solicitacao">
+            </div>
+            <div class="field full">
+              <label for="solicitante-nome">Nome</label>
+              <input id="solicitante-nome" name="solicitante-nome">
+            </div>
+            <div class="field">
+              <label for="solicitante-funcional">Funcional</label>
+              <input id="solicitante-funcional" name="solicitante-funcional">
+            </div>
+            <div class="field">
+              <label for="solicitante-racf">RACF</label>
+              <input id="solicitante-racf" name="solicitante-racf">
+            </div>
+            <div class="field">
+              <label for="solicitante-controle-ti">Controle de TI</label>
+              <input id="solicitante-controle-ti" name="solicitante-controle-ti">
+            </div>
+            <div class="field">
+              <label for="sistema-operacional-solicitacao">Sistema Operacional</label>
+              <select id="sistema-operacional-solicitacao" name="sistema-operacional-solicitacao">
+                <option value="">Selecione</option>
+                <option value="Windows">Windows</option>
+                <option value="Linux">Linux</option>
+                <option value="MACOS">MACOS</option>
+              </select>
+            </div>
+            <div class="field full paired-fields">
+              <div class="field">
+                <label for="assunto-solicitacao">Assunto</label>
+                <select id="assunto-solicitacao" name="assunto-solicitacao">
+                  <option value="">Selecione</option>
+                  <option value="Instalação de Software Restrito ou Licenciado.">Instalação de Software Restrito ou Licenciado.</option>
+                  <option value="Instalação/Reinstalação de EA">Instalação/Reinstalação de EA</option>
+                  <option value="Instalação de Software Corporativo">Instalação de Software Corporativo</option>
+                  <option value="Desinstalação de Software">Desinstalação de Software</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="software-solicitado">Software Solicitado</label>
+                <input id="software-solicitado" name="software-solicitado">
+              </div>
+            </div>
+            <div class="field full">
+              <label for="relato-solicitacao">Relato da solicitação</label>
+              <textarea id="relato-solicitacao" name="relato-solicitacao" placeholder="Se o problema for relacionado a incidente, informe o relato do colaborador, para tasks deixe em branco."></textarea>
+            </div>
+            <div class="field">
+              <label for="modelo-solucao">Modelo de solução</label>
+              <select id="modelo-solucao" name="modelo-solucao" data-copy="false">
+                <option value="">Selecione</option>
+                <option value="cancelamento">Cancelamento por falta de contato</option>
+                <option value="instalacao">Instalação efetuada</option>
+                <option value="instalado">Software já instalado</option>
+                <option value="instalado-ativado">Software instalado e ativado</option>
+                <option value="personalizado">Personalizado</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="solucao-detalhe">Solução</label>
+              <textarea id="solucao-detalhe" name="solucao-detalhe" placeholder="Informe a solução ou justifique o motivo do cancelamento"></textarea>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel" id="panel-gestao" role="tabpanel" aria-labelledby="tab-gestao" hidden>
+        <div class="management-sections">
+          <section class="card" data-copy-order="0" aria-labelledby="management-data-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">04</span>
+              <div>
+                <h2 id="management-data-heading">Dados do chamado</h2>
+                <p class="section-description">Preencha os dados usados nas mensagens de contato.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="management-ticket-number">Número do chamado</label>
+                <input id="management-ticket-number" name="management-ticket-number">
+              </div>
+              <div class="field">
+                <label for="management-software">Software solicitado</label>
+                <input id="management-software" name="management-software">
+              </div>
+            </div>
+          </section>
+
+          <section class="card" data-copy-order="1" aria-labelledby="queue-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">05</span>
+              <div>
+                <h2 id="queue-heading">Fila</h2>
+                <p class="section-description">Mensagem para informar que a solicitação está aguardando atendimento.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="management-queue-message">Mensagem da fila</label>
+              <textarea id="management-queue-message" name="management-queue-message" rows="6"></textarea>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="management-queue-message">Copiar mensagem da fila</button>
+            </div>
+          </section>
+
+          <section class="card" data-copy-order="2" aria-labelledby="contact-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">06</span>
+              <div>
+                <h2 id="contact-heading">Contato inicial</h2>
+                <p class="section-description">A saudação acompanha o horário local. Você pode ajustar a mensagem antes de copiá-la.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="management-contact-message">Mensagem de contato</label>
+              <textarea id="management-contact-message" name="management-contact-message" rows="12"></textarea>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="management-contact-message">Copiar mensagem de contato</button>
+            </div>
+          </section>
+
+          <section class="card" data-copy-order="3" aria-labelledby="attempts-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">07</span>
+              <div>
+                <h2 id="attempts-heading">Tentativas de contato</h2>
+                <p class="section-description">Escolha a tentativa; o texto será preenchido com os dados do chamado e poderá ser editado antes da cópia.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="management-attempt">Tentativa</label>
+                <select id="management-attempt" name="management-attempt">
+                  <option value="">Selecione</option>
+                  <option value="1">1ª TENTATIVA</option>
+                  <option value="2">2ª TENTATIVA</option>
+                  <option value="3">3ª TENTATIVA</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="management-attempt-message">Mensagem da tentativa</label>
+                <textarea id="management-attempt-message" name="management-attempt-message" rows="12" placeholder="Selecione a tentativa para carregar a mensagem padrão."></textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="management-attempt-message">Copiar mensagem da tentativa</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const status = document.getElementById('action-status');
+    const managementTicketNumber = document.getElementById('management-ticket-number');
+    const managementSoftware = document.getElementById('management-software');
+    const managementContactMessage = document.getElementById('management-contact-message');
+    const managementAttempt = document.getElementById('management-attempt');
+    const managementAttemptMessage = document.getElementById('management-attempt-message');
+    let generatedContactMessage = '';
+    let generatedAttemptMessage = '';
+
+    function getActivePanel() {
+      return document.querySelector('.panel:not([hidden])');
+    }
+
+    function activateTab(tab) {
+      tabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+      });
+      tab.focus();
+    }
+
+    function getGreeting() {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 12) return 'Bom dia';
+      if (hour >= 12 && hour < 18) return 'Boa tarde';
+      return 'Boa noite';
+    }
+
+    function buildContactMessage() {
+      const ticketNumber = managementTicketNumber.value.trim() || '[Número do chamado]';
+      const software = managementSoftware.value.trim() || '[Software solicitado]';
+
+      return `Olá, ${getGreeting()}!\n\nFaço parte do time de suporte e estou entrando em contato referente ao chamado "${ticketNumber}".\nReferente ao "${software}".\n\nVocê possui disponibilidade para iniciarmos o atendimento agora?\n\nCaso não seja possível, poderia informar um horário para que possamos realizar o atendimento?\n\nCaso não esteja disponível nos próximos 10 minutos, entraremos em contato novamente em outro momento.`;
+    }
+
+    function refreshManagementMessages(forceAttempt = false) {
+      const nextContactMessage = buildContactMessage();
+      if (!generatedContactMessage || managementContactMessage.value === generatedContactMessage) {
+        managementContactMessage.value = nextContactMessage;
+      }
+      generatedContactMessage = nextContactMessage;
+
+      if (!managementAttempt.value) {
+        if (forceAttempt || managementAttemptMessage.value === generatedAttemptMessage) {
+          managementAttemptMessage.value = '';
+        }
+        generatedAttemptMessage = '';
+        return;
+      }
+
+      const attemptLabel = {
+        1: '1ª TENTATIVA',
+        2: '2ª TENTATIVA',
+        3: '3ª TENTATIVA'
+      }[managementAttempt.value];
+      const ticketNumber = managementTicketNumber.value.trim() || '[Número do chamado]';
+      const nextAttemptMessage = `${attemptLabel}\n\nEfetuada tentativa de contato com o colaborador via Teams, aguardando retorno do contato para atendimento do chamado "${ticketNumber}", porém, sem sucesso conforme anexo.\n\nMensagem enviada ao colaborador.\n\n${managementContactMessage.value}`;
+      if (forceAttempt || !generatedAttemptMessage || managementAttemptMessage.value === generatedAttemptMessage) {
+        managementAttemptMessage.value = nextAttemptMessage;
+      }
+      generatedAttemptMessage = nextAttemptMessage;
+    }
+
+    document.getElementById('management-queue-message').value =
+      'Prezado colaborador, informamos que sua solicitação de suporte entrou em fila de atendimento.\n' +
+      'Pedimos gentilmente que aguarde, pois nossa equipe entrará em contato em breve para atender sua demanda.\n\n' +
+      'Agradecemos pela compreensão.';
+    refreshManagementMessages(true);
+
+    [managementTicketNumber, managementSoftware].forEach((field) => {
+      field.addEventListener('input', () => refreshManagementMessages());
+    });
+    managementContactMessage.addEventListener('input', () => refreshManagementMessages());
+    managementAttempt.addEventListener('change', () => refreshManagementMessages(true));
+
+    function getFilledFields(panel) {
+      return Array.from(panel.querySelectorAll('.card'))
+        .sort((first, second) => Number(first.dataset.copyOrder) - Number(second.dataset.copyOrder))
+        .map((card) => {
+          const title = card.querySelector('.section-heading h2')?.textContent.trim();
+          const fields = Array.from(card.querySelectorAll('input, select, textarea'))
+            .filter((field) => field.dataset.copy !== 'false')
+            .map((field) => ({
+              label: card.querySelector(`label[for="${field.id}"]`)?.textContent.trim(),
+              value: field.value.trim()
+                ? field instanceof HTMLSelectElement
+                  ? field.selectedOptions[0]?.textContent.trim()
+                  : field.value.trim()
+                : ''
+            }))
+            .filter((field) => field.label && field.value)
+            .map((field) => `${field.label}: ${field.value}`);
+
+          return fields.length
+            ? `${title.toLocaleUpperCase('pt-BR')}\n\n${fields.join('\n')}`
+            : '';
+        })
+        .filter(Boolean)
+        .join('\n\n');
+    }
+
+    document.getElementById('modelo-solucao').addEventListener('change', (event) => {
+      const software = document.getElementById('software-solicitado').value.trim();
+      const requestNumber = document.getElementById('numero-solicitacao').value.trim();
+      const templates = {
+        cancelamento: 'Chamado cancelado pelo motivo: Tentativa de contato sem sucesso.\nFavor fazer uma nova solicitação em https://itau.service-now.com/tech',
+        instalacao: `Efetuada a instalação do software "${software}" conforme solicitado no chamado "${requestNumber}".`,
+        instalado: `Em contato com usuário, foi verificado que o software "${software}" já se encontra instalado na máquina do usuário.`,
+        'instalado-ativado': `Em contato com usuário, foi verificado que o software "${software}" já se encontra instalado e ativado na máquina do usuário.`,
+        personalizado: ''
+      };
+
+      document.getElementById('solucao-detalhe').value = templates[event.target.value] ?? '';
+    });
+
+    function copyWithFallback(text) {
+      const temporaryField = document.createElement('textarea');
+      temporaryField.value = text;
+      temporaryField.setAttribute('readonly', '');
+      temporaryField.style.position = 'fixed';
+      temporaryField.style.opacity = '0';
+      document.body.appendChild(temporaryField);
+      try {
+        temporaryField.select();
+        return document.execCommand('copy');
+      } finally {
+        temporaryField.remove();
+      }
+    }
+
+    async function writeToClipboard(text) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return;
+        } catch (error) {
+          if (!copyWithFallback(text)) throw error;
+          return;
+        }
+      }
+
+      if (!copyWithFallback(text)) {
+        throw new Error('A cópia para a área de transferência não foi permitida.');
+      }
+    }
+
+    async function copyContent(text, emptyMessage) {
+      if (!text.trim()) {
+        status.textContent = emptyMessage;
+        return;
+      }
+
+      try {
+        await writeToClipboard(text);
+        status.textContent = 'Conteúdo copiado para a área de transferência.';
+      } catch {
+        status.textContent = 'Não foi possível copiar. Verifique a permissão da área de transferência.';
+      }
+    }
+
+    document.getElementById('copy-button').addEventListener('click', async () => {
+      const content = getFilledFields(getActivePanel());
+      await copyContent(content, 'Não há campos preenchidos nesta aba.');
+    });
+
+    document.querySelectorAll('[data-copy-target]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const target = document.getElementById(button.dataset.copyTarget);
+        await copyContent(target.value, 'Não há texto para copiar.');
+      });
+    });
+
+    document.getElementById('clear-button').addEventListener('click', () => {
+      if (!window.confirm('Deseja limpar todos os campos das duas abas?')) return;
+      document.querySelectorAll('.panel input, .panel select, .panel textarea').forEach((field) => {
+        field.value = '';
+      });
+      generatedContactMessage = '';
+      generatedAttemptMessage = '';
+      status.textContent = 'Todos os campos foram limpos.';
+    });
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowRight' ? 1 : -1;
+        activateTab(tabs[(index + direction + tabs.length) % tabs.length]);
+      });
+    });
+  </script>
+</body>
+</html>

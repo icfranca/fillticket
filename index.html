@@ -142,6 +142,8 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .form-actions[hidden] { display: none; }
+
     .action-button {
       min-height: 40px;
       padding: 0 15px;
@@ -305,6 +307,24 @@
       font-size: 12px;
     }
 
+    .reload-status {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .reload-countdown {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .reload-countdown time {
+      color: var(--blue-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
     @media (max-width: 760px) {
       main { width: min(100% - 28px, 560px); margin-top: 30px; }
       .form-columns { grid-template-columns: 1fr; gap: 16px; }
@@ -348,6 +368,7 @@
         <button class="tab" id="tab-atendimento" type="button" role="tab" aria-selected="true" aria-controls="panel-atendimento">Atendimento</button>
         <button class="tab" id="tab-solicitacao" type="button" role="tab" aria-selected="false" aria-controls="panel-solicitacao" tabindex="-1">Tasks e incidentes</button>
         <button class="tab" id="tab-gestao" type="button" role="tab" aria-selected="false" aria-controls="panel-gestao" tabindex="-1">Gestão de Tasks e INC</button>
+        <button class="tab" id="tab-reload-page" type="button" role="tab" aria-selected="false" aria-controls="panel-reload-page" tabindex="-1">ReloadPage</button>
       </div>
       <div class="form-actions">
         <p class="action-status" id="action-status" role="status" aria-live="polite"></p>
@@ -617,19 +638,61 @@
           </section>
         </div>
       </section>
+
+      <section class="panel" id="panel-reload-page" role="tabpanel" aria-labelledby="tab-reload-page" hidden>
+        <section class="card" aria-labelledby="reload-heading">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">08</span>
+            <div>
+              <h2 id="reload-heading">ReloadPage</h2>
+              <p class="section-description">Abra uma URL em uma janela separada e atualize-a automaticamente no intervalo escolhido.</p>
+            </div>
+          </div>
+          <form id="reload-form">
+            <div class="fields">
+              <div class="field full">
+                <label for="reload-url">URL (HTTP ou HTTPS)</label>
+                <input id="reload-url" name="reload-url" type="url" placeholder="https://exemplo.com.br" required>
+              </div>
+              <div class="field">
+                <label for="reload-interval">Intervalo (segundos)</label>
+                <input id="reload-interval" name="reload-interval" type="number" min="1" max="2147483" step="1" value="60" required>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button" id="reload-stop" type="button" disabled>Parar recarga</button>
+              <button class="action-button primary" type="submit">Iniciar recarga</button>
+            </div>
+          </form>
+          <p class="reload-status" id="reload-status" role="status" aria-live="polite">A janela aberta será controlada por esta página.</p>
+          <p class="reload-countdown" role="timer" aria-label="Tempo até a próxima recarga">Próxima recarga em <time id="reload-countdown">--:--:--</time></p>
+          <p class="panel-note">Permita pop-ups para abrir a URL. Mantenha esta página aberta enquanto a recarga automática estiver ativa.</p>
+        </section>
+      </section>
     </div>
   </main>
 
   <script>
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const status = document.getElementById('action-status');
+    const formActions = document.querySelector('.form-actions');
     const managementTicketNumber = document.getElementById('management-ticket-number');
     const managementSoftware = document.getElementById('management-software');
     const managementContactMessage = document.getElementById('management-contact-message');
     const managementAttempt = document.getElementById('management-attempt');
     const managementAttemptMessage = document.getElementById('management-attempt-message');
+    const reloadForm = document.getElementById('reload-form');
+    const reloadUrl = document.getElementById('reload-url');
+    const reloadInterval = document.getElementById('reload-interval');
+    const reloadStopButton = document.getElementById('reload-stop');
+    const reloadStatus = document.getElementById('reload-status');
+    const reloadCountdown = document.getElementById('reload-countdown');
     let generatedContactMessage = '';
     let generatedAttemptMessage = '';
+    let reloadWindow = null;
+    let reloadTimer = null;
+    let reloadCountdownTimer = null;
+    let nextReloadAt = null;
 
     function getActivePanel() {
       return document.querySelector('.panel:not([hidden])');
@@ -642,8 +705,106 @@
         item.tabIndex = selected ? 0 : -1;
         document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
       });
+      formActions.hidden = tab.id === 'tab-reload-page';
       tab.focus();
     }
+
+    function stopReloadTimer(message) {
+      if (reloadTimer !== null) {
+        window.clearInterval(reloadTimer);
+        reloadTimer = null;
+      }
+      if (reloadCountdownTimer !== null) {
+        window.clearInterval(reloadCountdownTimer);
+        reloadCountdownTimer = null;
+      }
+      nextReloadAt = null;
+      reloadCountdown.textContent = '--:--:--';
+      reloadStopButton.disabled = true;
+      reloadStatus.textContent = message;
+    }
+
+    function updateReloadCountdown() {
+      if (nextReloadAt === null) {
+        reloadCountdown.textContent = '--:--:--';
+        return;
+      }
+
+      const remainingSeconds = Math.ceil(Math.max(0, nextReloadAt - Date.now()) / 1000);
+      const hours = Math.floor(remainingSeconds / 3600);
+      const minutes = Math.floor((remainingSeconds % 3600) / 60);
+      const seconds = remainingSeconds % 60;
+      reloadCountdown.textContent = [hours, minutes, seconds]
+        .map((value) => String(value).padStart(2, '0'))
+        .join(':');
+    }
+
+    reloadUrl.addEventListener('input', () => reloadUrl.setCustomValidity(''));
+    reloadForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      let targetUrl;
+      try {
+        const parsedUrl = new URL(reloadUrl.value.trim());
+        if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+          reloadUrl.setCustomValidity('Informe uma URL iniciada por http:// ou https://.');
+          reloadUrl.reportValidity();
+          return;
+        }
+        targetUrl = parsedUrl.href;
+      } catch {
+        reloadUrl.setCustomValidity('Informe uma URL válida iniciada por http:// ou https://.');
+        reloadUrl.reportValidity();
+        return;
+      }
+
+      const intervalSeconds = Number(reloadInterval.value);
+      let targetWindow = reloadWindow;
+      try {
+        if (!targetWindow || targetWindow.closed) {
+          targetWindow = window.open(targetUrl, '_blank', 'popup=yes,width=1280,height=800,resizable=yes,scrollbars=yes');
+        } else {
+          targetWindow.location.href = targetUrl;
+        }
+      } catch {
+        reloadStatus.textContent = 'Não foi possível abrir ou navegar até a URL informada.';
+        return;
+      }
+
+      if (!targetWindow) {
+        reloadStatus.textContent = 'O navegador bloqueou a nova janela. Permita pop-ups e tente novamente.';
+        return;
+      }
+
+      if (reloadTimer !== null) window.clearInterval(reloadTimer);
+      if (reloadCountdownTimer !== null) window.clearInterval(reloadCountdownTimer);
+      reloadWindow = targetWindow;
+      const intervalMilliseconds = intervalSeconds * 1000;
+      nextReloadAt = Date.now() + intervalMilliseconds;
+      updateReloadCountdown();
+      reloadTimer = window.setInterval(() => {
+        if (!reloadWindow || reloadWindow.closed) {
+          reloadWindow = null;
+          stopReloadTimer('A janela da URL foi fechada. A recarga automática foi interrompida.');
+          return;
+        }
+
+        try {
+          reloadWindow.location.href = targetUrl;
+          nextReloadAt = Date.now() + intervalMilliseconds;
+          updateReloadCountdown();
+        } catch {
+          stopReloadTimer('Não foi possível atualizar a janela da URL. A recarga automática foi interrompida.');
+        }
+      }, intervalMilliseconds);
+      reloadCountdownTimer = window.setInterval(updateReloadCountdown, 1000);
+      reloadStopButton.disabled = false;
+      reloadStatus.textContent = `URL aberta em uma nova janela. Recarga automática a cada ${intervalSeconds} segundo(s).`;
+    });
+
+    reloadStopButton.addEventListener('click', () => {
+      stopReloadTimer('Recarga automática interrompida. A janela aberta continua disponível.');
+    });
 
     function getGreeting() {
       const hour = new Date().getHours();
@@ -797,8 +958,8 @@
     });
 
     document.getElementById('clear-button').addEventListener('click', () => {
-      if (!window.confirm('Deseja limpar todos os campos das duas abas?')) return;
-      document.querySelectorAll('.panel input, .panel select, .panel textarea').forEach((field) => {
+      if (!window.confirm('Deseja limpar os campos de atendimento, tasks e gestão?')) return;
+      document.querySelectorAll('.panel:not(#panel-reload-page) input, .panel:not(#panel-reload-page) select, .panel:not(#panel-reload-page) textarea').forEach((field) => {
         field.value = '';
       });
       generatedContactMessage = '';

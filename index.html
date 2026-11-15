@@ -651,8 +651,8 @@
           <form id="reload-form">
             <div class="fields">
               <div class="field full">
-                <label for="reload-url">URL (HTTP ou HTTPS)</label>
-                <input id="reload-url" name="reload-url" type="url" placeholder="https://exemplo.com.br" required>
+                <label for="reload-url">URL (HTTPS automático)</label>
+                <input id="reload-url" name="reload-url" type="text" inputmode="url" placeholder="exemplo.com.br" required>
               </div>
               <div class="field">
                 <label for="reload-interval">Intervalo (segundos)</label>
@@ -740,18 +740,27 @@
     }
 
     reloadUrl.addEventListener('input', () => reloadUrl.setCustomValidity(''));
+    reloadUrl.addEventListener('blur', () => {
+      const value = reloadUrl.value.trim();
+      if (value && !/^[a-z][a-z\d+.-]*:\/\//i.test(value)) {
+        reloadUrl.value = `https://${value}`;
+      }
+    });
     reloadForm.addEventListener('submit', (event) => {
       event.preventDefault();
 
       let targetUrl;
       try {
-        const parsedUrl = new URL(reloadUrl.value.trim());
+        const value = reloadUrl.value.trim();
+        const hasProtocol = /^[a-z][a-z\d+.-]*:\/\//i.test(value);
+        const parsedUrl = new URL(hasProtocol ? value : `https://${value}`);
         if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
           reloadUrl.setCustomValidity('Informe uma URL iniciada por http:// ou https://.');
           reloadUrl.reportValidity();
           return;
         }
         targetUrl = parsedUrl.href;
+        reloadUrl.value = targetUrl;
       } catch {
         reloadUrl.setCustomValidity('Informe uma URL válida iniciada por http:// ou https://.');
         reloadUrl.reportValidity();

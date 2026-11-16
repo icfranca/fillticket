@@ -523,7 +523,12 @@
                   <option value="Instalação/Reinstalação de EA">Instalação/Reinstalação de EA</option>
                   <option value="Instalação de Software Corporativo">Instalação de Software Corporativo</option>
                   <option value="Desinstalação de Software">Desinstalação de Software</option>
+                  <option value="personalizado">Personalizada</option>
                 </select>
+                <div class="field" id="assunto-personalizado-field" hidden>
+                  <label for="assunto-personalizado">Informe o assunto</label>
+                  <input id="assunto-personalizado" name="assunto-personalizado" placeholder="Digite o assunto">
+                </div>
               </div>
               <div class="field">
                 <label for="software-solicitado">Software Solicitado</label>
@@ -678,6 +683,9 @@
     const formActions = document.querySelector('.form-actions');
     const managementTicketNumber = document.getElementById('management-ticket-number');
     const managementSoftware = document.getElementById('management-software');
+    const assuntoSolicitacao = document.getElementById('assunto-solicitacao');
+    const assuntoPersonalizadoField = document.getElementById('assunto-personalizado-field');
+    const assuntoPersonalizado = document.getElementById('assunto-personalizado');
     const managementContactMessage = document.getElementById('management-contact-message');
     const managementAttempt = document.getElementById('management-attempt');
     const managementAttemptMessage = document.getElementById('management-attempt-message');
@@ -697,6 +705,14 @@
     function getActivePanel() {
       return document.querySelector('.panel:not([hidden])');
     }
+
+    function updateCustomSubjectVisibility() {
+      const isCustomSubject = assuntoSolicitacao.value === 'personalizado';
+      assuntoPersonalizadoField.hidden = !isCustomSubject;
+      if (isCustomSubject) assuntoPersonalizado.focus();
+    }
+
+    assuntoSolicitacao.addEventListener('change', updateCustomSubjectVisibility);
 
     function activateTab(tab) {
       tabs.forEach((item) => {
@@ -879,9 +895,13 @@
         .map((card) => {
           const title = card.querySelector('.section-heading h2')?.textContent.trim();
           const fields = Array.from(card.querySelectorAll('input, select, textarea'))
-            .filter((field) => field.dataset.copy !== 'false')
+            .filter((field) => field.dataset.copy !== 'false'
+              && (field.id !== 'assunto-solicitacao' || field.value !== 'personalizado')
+              && (field.id !== 'assunto-personalizado' || assuntoSolicitacao.value === 'personalizado'))
             .map((field) => ({
-              label: card.querySelector(`label[for="${field.id}"]`)?.textContent.trim(),
+              label: field.id === 'assunto-personalizado'
+                ? card.querySelector('label[for="assunto-solicitacao"]')?.textContent.trim()
+                : card.querySelector(`label[for="${field.id}"]`)?.textContent.trim(),
               value: field.value.trim()
                 ? field instanceof HTMLSelectElement
                   ? field.selectedOptions[0]?.textContent.trim()
@@ -979,6 +999,7 @@
           field.value = field.defaultValue;
         }
       });
+      updateCustomSubjectVisibility();
       generatedContactMessage = '';
       generatedAttemptMessage = '';
       initializeManagementMessages();

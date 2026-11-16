@@ -547,6 +547,7 @@
                 <option value="instalacao">Instalação efetuada</option>
                 <option value="instalado">Software já instalado</option>
                 <option value="instalado-ativado">Software instalado e ativado</option>
+                <option value="encerramento">Encerramento</option>
                 <option value="personalizado">Personalizado</option>
               </select>
             </div>
@@ -629,7 +630,6 @@
                   <option value="">Selecione</option>
                   <option value="1">1ª TENTATIVA</option>
                   <option value="2">2ª TENTATIVA</option>
-                  <option value="3">3ª TENTATIVA</option>
                 </select>
               </div>
               <div class="field full">
@@ -842,7 +842,7 @@
       const ticketNumber = managementTicketNumber.value.trim() || '[Número do chamado]';
       const software = managementSoftware.value.trim() || '[Software solicitado]';
 
-      return `Olá, ${getGreeting()}!\n\nFaço parte do time de suporte e estou entrando em contato referente ao chamado "${ticketNumber}".\nReferente ao "${software}".\n\nVocê possui disponibilidade para iniciarmos o atendimento agora?\n\nCaso não seja possível, poderia informar um horário para que possamos realizar o atendimento?\n\nCaso não esteja disponível nos próximos 10 minutos, entraremos em contato novamente em outro momento.`;
+      return `${getGreeting()}, sou do Service Desk. Você está disponível para prosseguirmos com a tratativa do chamado "${ticketNumber}",\nreferente a "${software}".`;
     }
 
     function refreshManagementMessages(forceAttempt = false) {
@@ -862,8 +862,7 @@
 
       const attemptLabel = {
         1: '1ª TENTATIVA',
-        2: '2ª TENTATIVA',
-        3: '3ª TENTATIVA'
+        2: '2ª TENTATIVA'
       }[managementAttempt.value];
       const ticketNumber = managementTicketNumber.value.trim() || '[Número do chamado]';
       const nextAttemptMessage = `${attemptLabel}\n\nEfetuada tentativa de contato com o colaborador via Teams, aguardando retorno do contato para atendimento do chamado "${ticketNumber}", porém, sem sucesso conforme anexo.\n\nMensagem enviada ao colaborador.\n\n${managementContactMessage.value}`;
@@ -927,6 +926,7 @@
         instalacao: `Efetuada a instalação do software "${software}" conforme solicitado no chamado "${requestNumber}".`,
         instalado: `Em contato com usuário, foi verificado que o software "${software}" já se encontra instalado na máquina do usuário.`,
         'instalado-ativado': `Em contato com usuário, foi verificado que o software "${software}" já se encontra instalado e ativado na máquina do usuário.`,
+        encerramento: 'Por falta de retorno, seu chamado será encerrado, caso ainda seja necessário apoio do suporte, pedimos que reabra o chamando ou entre em contato via Íris através do link: itau.service-now.com/tech',
         personalizado: ''
       };
 

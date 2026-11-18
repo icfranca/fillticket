@@ -186,6 +186,8 @@
       gap: 18px;
     }
 
+    .phraseology-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
     .message-actions {
       display: flex;
       justify-content: flex-end;
@@ -213,6 +215,23 @@
       border-radius: 12px;
       background: #fff;
     }
+
+    .report-confirmation-card { padding: 18px; }
+    .report-confirmation-card .section-heading { margin-bottom: 14px; }
+    .fields.report-confirmation-fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .report-confirmation-fields input {
+      min-height: 36px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .report-confirmation-fields textarea {
+      min-height: 72px;
+      font-size: 13px;
+    }
+    .report-confirmation-card .action-button { min-height: 36px; }
 
     .section-heading {
       display: flex;
@@ -328,6 +347,8 @@
     @media (max-width: 760px) {
       main { width: min(100% - 28px, 560px); margin-top: 30px; }
       .form-columns { grid-template-columns: 1fr; gap: 16px; }
+      .phraseology-sections { grid-template-columns: 1fr; }
+      .fields.report-confirmation-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .panel { padding: 18px; }
       .card { padding: 19px; }
       .tabs { padding-left: 10px; }
@@ -337,6 +358,7 @@
 
     @media (max-width: 430px) {
       .fields { grid-template-columns: 1fr; }
+      .fields.report-confirmation-fields { grid-template-columns: 1fr; }
       .field.full { grid-column: auto; }
       .paired-fields { grid-template-columns: 1fr; }
       .topbar { min-height: 62px; padding: 0 16px; }
@@ -368,12 +390,13 @@
         <button class="tab" id="tab-atendimento" type="button" role="tab" aria-selected="true" aria-controls="panel-atendimento">Atendimento</button>
         <button class="tab" id="tab-solicitacao" type="button" role="tab" aria-selected="false" aria-controls="panel-solicitacao" tabindex="-1">Tasks e incidentes</button>
         <button class="tab" id="tab-gestao" type="button" role="tab" aria-selected="false" aria-controls="panel-gestao" tabindex="-1">Gestão de Tasks e INC</button>
+        <button class="tab" id="tab-fraseologia" type="button" role="tab" aria-selected="false" aria-controls="panel-fraseologia" tabindex="-1">Fraseologia</button>
         <button class="tab" id="tab-reload-page" type="button" role="tab" aria-selected="false" aria-controls="panel-reload-page" tabindex="-1">ReloadPage</button>
       </div>
       <div class="form-actions">
         <p class="action-status" id="action-status" role="status" aria-live="polite"></p>
         <button class="action-button" id="new-record-button" type="button">Novo Registro</button>
-        <button class="action-button primary" id="copy-button" type="button">Copiar preenchidos</button>
+        <button class="action-button primary" id="copy-button" type="button">Copiar Informações</button>
       </div>
 
       <section class="panel" id="panel-atendimento" role="tabpanel" aria-labelledby="tab-atendimento">
@@ -594,7 +617,7 @@
               <textarea id="management-queue-message" name="management-queue-message" rows="6"></textarea>
             </div>
             <div class="message-actions">
-              <button class="action-button primary" type="button" data-copy-target="management-queue-message">Copiar mensagem da fila</button>
+              <button class="action-button primary" type="button" data-copy-target="management-queue-message">Copiar Informações</button>
             </div>
           </section>
 
@@ -611,7 +634,7 @@
               <textarea id="management-contact-message" name="management-contact-message" rows="12"></textarea>
             </div>
             <div class="message-actions">
-              <button class="action-button primary" type="button" data-copy-target="management-contact-message">Copiar mensagem de contato</button>
+              <button class="action-button primary" type="button" data-copy-target="management-contact-message">Copiar Informações</button>
             </div>
           </section>
 
@@ -638,7 +661,251 @@
               </div>
             </div>
             <div class="message-actions">
-              <button class="action-button primary" type="button" data-copy-target="management-attempt-message">Copiar mensagem da tentativa</button>
+              <button class="action-button primary" type="button" data-copy-target="management-attempt-message">Copiar Informações</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-fraseologia" role="tabpanel" aria-labelledby="tab-fraseologia" hidden>
+        <div class="management-sections phraseology-sections">
+          <section class="card" aria-labelledby="greeting-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">09</span>
+              <div>
+                <h2 id="greeting-heading">Saudação inicial</h2>
+                <p class="section-description">Informe os nomes para preencher a saudação padrão. Você também pode editar o texto antes de copiá-lo.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="greeting-user-name">Nome do usuário</label>
+                <input id="greeting-user-name" name="greeting-user-name" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="greeting-analyst-name">Nome do analista</label>
+                <input id="greeting-analyst-name" name="greeting-analyst-name" autocomplete="off">
+              </div>
+              <div class="field full">
+                <label for="greeting-message">Texto padrão</label>
+                <textarea id="greeting-message" name="greeting-message">Olá, [Nome do usuário]! Seja bem-vindo(a) ao Service Desk. Meu nome é [Nome do analista] e darei continuidade ao seu atendimento. Como posso ajudar?</textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="greeting-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card report-confirmation-card" aria-labelledby="report-confirmation-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">10</span>
+              <div>
+                <h2 id="report-confirmation-heading">Confirmação do relato do usuário</h2>
+                <p class="section-description">Preencha os dados para gerar a confirmação do problema relatado. Você também pode editar o texto antes de copiá-lo.</p>
+              </div>
+            </div>
+            <div class="fields report-confirmation-fields">
+              <div class="field">
+                <label for="report-user-name">Nome do usuário</label>
+                <input id="report-user-name" name="report-user-name" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="report-problem-description">Descrição do problema</label>
+                <input id="report-problem-description" name="report-problem-description">
+              </div>
+              <div class="field">
+                <label for="report-start-date">Data de início</label>
+                <input id="report-start-date" name="report-start-date" type="date">
+              </div>
+              <div class="field full">
+                <label for="report-confirmation-message">Texto padrão</label>
+                <textarea id="report-confirmation-message" name="report-confirmation-message">Só para confirmar se entendi corretamente, [Nome do usuário]: você está com dificuldade em [Descrição do problema] desde [Data de início]. Está correto?</textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="report-confirmation-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="transfer-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">11</span>
+              <div>
+                <h2 id="transfer-heading">Transferência de atendimento</h2>
+                <p class="section-description">Texto padrão para informar o encaminhamento da solicitação à equipe responsável.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="transfer-message">Texto padrão</label>
+              <textarea id="transfer-message" name="transfer-message">Para garantir a continuidade adequada do atendimento, será necessário direcionar sua solicitação à equipe responsável. Vou realizar o encaminhamento.</textarea>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="transfer-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="escalation-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">12</span>
+              <div>
+                <h2 id="escalation-heading">Escalonamento para equipe especialista</h2>
+                <p class="section-description">Preencha os dados do chamado, da equipe responsável e do prazo estimado para gerar a mensagem.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="escalation-ticket-number">Número do chamado</label>
+                <input id="escalation-ticket-number" name="escalation-ticket-number">
+              </div>
+              <div class="field">
+                <label for="escalation-team">Equipe responsável</label>
+                <input id="escalation-team" name="escalation-team">
+              </div>
+              <div class="field">
+                <label for="escalation-deadline">Prazo estimado</label>
+                <input id="escalation-deadline" name="escalation-deadline">
+              </div>
+              <div class="field full">
+                <label for="escalation-message">Texto padrão</label>
+                <textarea id="escalation-message" name="escalation-message">Sua solicitação [Número do chamado] foi escalonada para a equipe [Equipe responsável], que possui a especialidade necessária para a tratativa. O prazo estimado para o primeiro retorno é de [Prazo estimado].</textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="escalation-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="waiting-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">13</span>
+              <div>
+                <h2 id="waiting-heading">Solicitação de espera</h2>
+                <p class="section-description">Texto padrão para pedir ao usuário que aguarde enquanto são realizadas verificações.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="waiting-message">Texto padrão</label>
+              <textarea id="waiting-message" name="waiting-message">Estou realizando algumas verificações para dar continuidade à sua solicitação. Poderia aguardar alguns instantes, por gentileza?</textarea>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="waiting-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="after-waiting-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">14</span>
+              <div>
+                <h2 id="after-waiting-heading">Retorno após espera</h2>
+                <p class="section-description">Informe o nome do usuário para personalizar a mensagem de retorno.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="after-waiting-user-name">Nome do usuário</label>
+                <input id="after-waiting-user-name" name="after-waiting-user-name" autocomplete="name">
+              </div>
+              <div class="field full">
+                <label for="after-waiting-message">Texto padrão</label>
+                <textarea id="after-waiting-message" name="after-waiting-message">Obrigado(a) por aguardar, [Nome do usuário]. Já concluí as verificações e vou explicar os próximos passos.</textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="after-waiting-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="ticket-update-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">15</span>
+              <div>
+                <h2 id="ticket-update-heading">Atualização de chamado</h2>
+                <p class="section-description">Informe o número do chamado para personalizar a atualização.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="ticket-update-number">Número do chamado</label>
+                <input id="ticket-update-number" name="ticket-update-number">
+              </div>
+              <div class="field full">
+                <label for="ticket-update-message">Texto padrão</label>
+                <textarea id="ticket-update-message" name="ticket-update-message">Identificamos que sua solicitação está registrada sob o número [Número do chamado]. Nossa equipe está acompanhando a tratativa e fornecerá novas informações assim que disponíveis.</textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="ticket-update-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="new-ticket-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">16</span>
+              <div>
+                <h2 id="new-ticket-heading">Registro de novo chamado</h2>
+                <p class="section-description">Informe o número do chamado e o prazo estimado para gerar a confirmação do registro.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="new-ticket-number">Número do chamado</label>
+                <input id="new-ticket-number" name="new-ticket-number">
+              </div>
+              <div class="field">
+                <label for="new-ticket-deadline">Prazo estimado</label>
+                <input id="new-ticket-deadline" name="new-ticket-deadline">
+              </div>
+              <div class="field full">
+                <label for="new-ticket-message">Texto padrão</label>
+                <textarea id="new-ticket-message" name="new-ticket-message">Registrei sua solicitação sob o número [Número do chamado]. O prazo estimado para atendimento é de [Prazo estimado]. Você receberá as atualizações pelo e-mail corporativo cadastrado.</textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="new-ticket-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="critical-incident-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">17</span>
+              <div>
+                <h2 id="critical-incident-heading">Comunicação de incidente crítico</h2>
+                <p class="section-description">Texto padrão para comunicar indisponibilidades críticas e atualizações oficiais.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="critical-incident-message">Texto padrão</label>
+              <textarea id="critical-incident-message" name="critical-incident-message">Identificamos uma indisponibilidade que pode impactar determinados serviços. As equipes responsáveis estão atuando na análise e recuperação do ambiente. Novas atualizações serão comunicadas pelos canais oficiais.</textarea>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="critical-incident-message">Copiar Informações</button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="incident-normalization-heading">
+            <div class="section-heading">
+              <span class="section-icon" aria-hidden="true">18</span>
+              <div>
+                <h2 id="incident-normalization-heading">Normalização de incidente crítico</h2>
+                <p class="section-description">Informe o número do incidente e o horário da normalização para gerar a mensagem.</p>
+              </div>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="normalization-incident-number">Número do incidente</label>
+                <input id="normalization-incident-number" name="normalization-incident-number">
+              </div>
+              <div class="field">
+                <label for="normalization-time">Horário de normalização</label>
+                <input id="normalization-time" name="normalization-time" type="time">
+              </div>
+              <div class="field full">
+                <label for="incident-normalization-message">Texto padrão</label>
+                <textarea id="incident-normalization-message" name="incident-normalization-message">Informamos que o serviço impactado pelo incidente [Número do incidente] foi normalizado às [Horário de normalização]. Caso ainda identifique alguma instabilidade, por favor, entre em contato com o Service Desk.</textarea>
+              </div>
+            </div>
+            <div class="message-actions">
+              <button class="action-button primary" type="button" data-copy-target="incident-normalization-message">Copiar Informações</button>
             </div>
           </section>
         </div>
@@ -681,6 +948,7 @@
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const status = document.getElementById('action-status');
     const formActions = document.querySelector('.form-actions');
+    const copyButton = document.getElementById('copy-button');
     const managementTicketNumber = document.getElementById('management-ticket-number');
     const managementSoftware = document.getElementById('management-software');
     const assuntoSolicitacao = document.getElementById('assunto-solicitacao');
@@ -689,6 +957,27 @@
     const managementContactMessage = document.getElementById('management-contact-message');
     const managementAttempt = document.getElementById('management-attempt');
     const managementAttemptMessage = document.getElementById('management-attempt-message');
+    const greetingUserName = document.getElementById('greeting-user-name');
+    const greetingAnalystName = document.getElementById('greeting-analyst-name');
+    const greetingMessage = document.getElementById('greeting-message');
+    const reportUserName = document.getElementById('report-user-name');
+    const reportProblemDescription = document.getElementById('report-problem-description');
+    const reportStartDate = document.getElementById('report-start-date');
+    const reportConfirmationMessage = document.getElementById('report-confirmation-message');
+    const escalationTicketNumber = document.getElementById('escalation-ticket-number');
+    const escalationTeam = document.getElementById('escalation-team');
+    const escalationDeadline = document.getElementById('escalation-deadline');
+    const escalationMessage = document.getElementById('escalation-message');
+    const afterWaitingUserName = document.getElementById('after-waiting-user-name');
+    const afterWaitingMessage = document.getElementById('after-waiting-message');
+    const ticketUpdateNumber = document.getElementById('ticket-update-number');
+    const ticketUpdateMessage = document.getElementById('ticket-update-message');
+    const newTicketNumber = document.getElementById('new-ticket-number');
+    const newTicketDeadline = document.getElementById('new-ticket-deadline');
+    const newTicketMessage = document.getElementById('new-ticket-message');
+    const normalizationIncidentNumber = document.getElementById('normalization-incident-number');
+    const normalizationTime = document.getElementById('normalization-time');
+    const incidentNormalizationMessage = document.getElementById('incident-normalization-message');
     const reloadForm = document.getElementById('reload-form');
     const reloadUrl = document.getElementById('reload-url');
     const reloadInterval = document.getElementById('reload-interval');
@@ -697,6 +986,13 @@
     const reloadCountdown = document.getElementById('reload-countdown');
     let generatedContactMessage = '';
     let generatedAttemptMessage = '';
+    let generatedGreetingMessage = '';
+    let generatedReportConfirmationMessage = '';
+    let generatedEscalationMessage = '';
+    let generatedAfterWaitingMessage = '';
+    let generatedTicketUpdateMessage = '';
+    let generatedNewTicketMessage = '';
+    let generatedIncidentNormalizationMessage = '';
     let reloadWindow = null;
     let reloadTimer = null;
     let reloadCountdownTimer = null;
@@ -722,8 +1018,142 @@
         document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
       });
       formActions.hidden = tab.id === 'tab-reload-page';
+      copyButton.hidden = tab.id === 'tab-fraseologia';
       tab.focus();
     }
+
+    function buildGreetingMessage() {
+      const userName = greetingUserName.value.trim() || '[Nome do usuário]';
+      const analystName = greetingAnalystName.value.trim() || '[Nome do analista]';
+      return `Olá, ${userName}! Seja bem-vindo(a) ao Service Desk. Meu nome é ${analystName} e darei continuidade ao seu atendimento. Como posso ajudar?`;
+    }
+
+    function refreshGreetingMessage() {
+      const nextMessage = buildGreetingMessage();
+      if (!generatedGreetingMessage || greetingMessage.value === generatedGreetingMessage) {
+        greetingMessage.value = nextMessage;
+      }
+      generatedGreetingMessage = nextMessage;
+    }
+
+    [greetingUserName, greetingAnalystName].forEach((field) => {
+      field.addEventListener('input', refreshGreetingMessage);
+    });
+    refreshGreetingMessage();
+
+    function buildReportConfirmationMessage() {
+      const userName = reportUserName.value.trim() || '[Nome do usuário]';
+      const problemDescription = reportProblemDescription.value.trim() || '[Descrição do problema]';
+      const startDate = reportStartDate.value
+        ? new Date(`${reportStartDate.value}T00:00:00`).toLocaleDateString('pt-BR')
+        : '[Data de início]';
+      return `Só para confirmar se entendi corretamente, ${userName}: você está com dificuldade em ${problemDescription} desde ${startDate}. Está correto?`;
+    }
+
+    function refreshReportConfirmationMessage() {
+      const nextMessage = buildReportConfirmationMessage();
+      if (!generatedReportConfirmationMessage
+        || reportConfirmationMessage.value === generatedReportConfirmationMessage) {
+        reportConfirmationMessage.value = nextMessage;
+      }
+      generatedReportConfirmationMessage = nextMessage;
+    }
+
+    [reportUserName, reportProblemDescription, reportStartDate].forEach((field) => {
+      field.addEventListener('input', refreshReportConfirmationMessage);
+    });
+    refreshReportConfirmationMessage();
+
+    function buildEscalationMessage() {
+      const ticketNumber = escalationTicketNumber.value.trim() || '[Número do chamado]';
+      const team = escalationTeam.value.trim() || '[Equipe responsável]';
+      const deadline = escalationDeadline.value.trim() || '[Prazo estimado]';
+      return `Sua solicitação ${ticketNumber} foi escalonada para a equipe ${team}, que possui a especialidade necessária para a tratativa. O prazo estimado para o primeiro retorno é de ${deadline}.`;
+    }
+
+    function refreshEscalationMessage() {
+      const nextMessage = buildEscalationMessage();
+      if (!generatedEscalationMessage || escalationMessage.value === generatedEscalationMessage) {
+        escalationMessage.value = nextMessage;
+      }
+      generatedEscalationMessage = nextMessage;
+    }
+
+    [escalationTicketNumber, escalationTeam, escalationDeadline].forEach((field) => {
+      field.addEventListener('input', refreshEscalationMessage);
+    });
+    refreshEscalationMessage();
+
+    function buildAfterWaitingMessage() {
+      const userName = afterWaitingUserName.value.trim() || '[Nome do usuário]';
+      return `Obrigado(a) por aguardar, ${userName}. Já concluí as verificações e vou explicar os próximos passos.`;
+    }
+
+    function refreshAfterWaitingMessage() {
+      const nextMessage = buildAfterWaitingMessage();
+      if (!generatedAfterWaitingMessage || afterWaitingMessage.value === generatedAfterWaitingMessage) {
+        afterWaitingMessage.value = nextMessage;
+      }
+      generatedAfterWaitingMessage = nextMessage;
+    }
+
+    afterWaitingUserName.addEventListener('input', refreshAfterWaitingMessage);
+    refreshAfterWaitingMessage();
+
+    function buildTicketUpdateMessage() {
+      const ticketNumber = ticketUpdateNumber.value.trim() || '[Número do chamado]';
+      return `Identificamos que sua solicitação está registrada sob o número ${ticketNumber}. Nossa equipe está acompanhando a tratativa e fornecerá novas informações assim que disponíveis.`;
+    }
+
+    function refreshTicketUpdateMessage() {
+      const nextMessage = buildTicketUpdateMessage();
+      if (!generatedTicketUpdateMessage || ticketUpdateMessage.value === generatedTicketUpdateMessage) {
+        ticketUpdateMessage.value = nextMessage;
+      }
+      generatedTicketUpdateMessage = nextMessage;
+    }
+
+    ticketUpdateNumber.addEventListener('input', refreshTicketUpdateMessage);
+    refreshTicketUpdateMessage();
+
+    function buildNewTicketMessage() {
+      const ticketNumber = newTicketNumber.value.trim() || '[Número do chamado]';
+      const deadline = newTicketDeadline.value.trim() || '[Prazo estimado]';
+      return `Registrei sua solicitação sob o número ${ticketNumber}. O prazo estimado para atendimento é de ${deadline}. Você receberá as atualizações pelo e-mail corporativo cadastrado.`;
+    }
+
+    function refreshNewTicketMessage() {
+      const nextMessage = buildNewTicketMessage();
+      if (!generatedNewTicketMessage || newTicketMessage.value === generatedNewTicketMessage) {
+        newTicketMessage.value = nextMessage;
+      }
+      generatedNewTicketMessage = nextMessage;
+    }
+
+    [newTicketNumber, newTicketDeadline].forEach((field) => {
+      field.addEventListener('input', refreshNewTicketMessage);
+    });
+    refreshNewTicketMessage();
+
+    function buildIncidentNormalizationMessage() {
+      const incidentNumber = normalizationIncidentNumber.value.trim() || '[Número do incidente]';
+      const time = normalizationTime.value || '[Horário de normalização]';
+      return `Informamos que o serviço impactado pelo incidente ${incidentNumber} foi normalizado às ${time}. Caso ainda identifique alguma instabilidade, por favor, entre em contato com o Service Desk.`;
+    }
+
+    function refreshIncidentNormalizationMessage() {
+      const nextMessage = buildIncidentNormalizationMessage();
+      if (!generatedIncidentNormalizationMessage
+        || incidentNormalizationMessage.value === generatedIncidentNormalizationMessage) {
+        incidentNormalizationMessage.value = nextMessage;
+      }
+      generatedIncidentNormalizationMessage = nextMessage;
+    }
+
+    [normalizationIncidentNumber, normalizationTime].forEach((field) => {
+      field.addEventListener('input', refreshIncidentNormalizationMessage);
+    });
+    refreshIncidentNormalizationMessage();
 
     function stopReloadTimer(message) {
       if (reloadTimer !== null) {
@@ -978,7 +1408,7 @@
       }
     }
 
-    document.getElementById('copy-button').addEventListener('click', async () => {
+    copyButton.addEventListener('click', async () => {
       const content = getFilledFields(getActivePanel());
       await copyContent(content, 'Não há campos preenchidos nesta aba.');
     });
@@ -1002,6 +1432,20 @@
       updateCustomSubjectVisibility();
       generatedContactMessage = '';
       generatedAttemptMessage = '';
+      generatedGreetingMessage = '';
+      generatedReportConfirmationMessage = '';
+      generatedEscalationMessage = '';
+      generatedAfterWaitingMessage = '';
+      generatedTicketUpdateMessage = '';
+      generatedNewTicketMessage = '';
+      generatedIncidentNormalizationMessage = '';
+      refreshGreetingMessage();
+      refreshReportConfirmationMessage();
+      refreshEscalationMessage();
+      refreshAfterWaitingMessage();
+      refreshTicketUpdateMessage();
+      refreshNewTicketMessage();
+      refreshIncidentNormalizationMessage();
       initializeManagementMessages();
       status.textContent = '';
     });

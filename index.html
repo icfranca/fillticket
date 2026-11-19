@@ -1018,7 +1018,7 @@
         document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
       });
       formActions.hidden = tab.id === 'tab-reload-page';
-      copyButton.hidden = tab.id === 'tab-fraseologia';
+      copyButton.hidden = tab.id === 'tab-gestao' || tab.id === 'tab-fraseologia';
       tab.focus();
     }
 
@@ -1341,7 +1341,7 @@
             .map((field) => `${field.label}: ${field.value}`);
 
           return fields.length
-            ? `${title.toLocaleUpperCase('pt-BR')}\n\n${fields.join('\n')}`
+            ? `${title.toLocaleUpperCase('pt-BR')}\n\n${fields.join('\n\n')}`
             : '';
         })
         .filter(Boolean)

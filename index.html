@@ -167,6 +167,14 @@
 
     .action-button.primary:hover { background: #e65500; }
 
+    .action-button.secondary {
+      border-color: var(--blue);
+      color: #fff;
+      background: var(--blue);
+    }
+
+    .action-button.secondary:hover { background: var(--blue-dark); }
+
     .action-button:focus-visible, .tab:focus-visible {
       outline: 3px solid rgba(255, 98, 0, .4);
       outline-offset: 2px;
@@ -176,6 +184,23 @@
       margin: 0 auto 0 0;
       color: var(--muted);
       font-size: 13px;
+    }
+
+    .action-status.error {
+      padding: 8px 10px;
+      border: 1px solid #b42318;
+      border-radius: 7px;
+      color: #9f1c13;
+      background: #fdeceb;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    #numero-interacao.required-error {
+      border: 2px solid #b42318;
+      background: #fff7f6;
+      box-shadow: 0 0 0 4px rgba(180, 35, 24, .16);
     }
 
     .copy-history {
@@ -495,6 +520,7 @@
       <div class="form-actions">
         <p class="action-status" id="action-status" role="status" aria-live="polite"></p>
         <button class="action-button" id="new-record-button" type="button">Novo Registro</button>
+        <button class="action-button secondary" id="request-information-button" type="button">Copiar em branco</button>
         <button class="action-button primary" id="copy-button" type="button">Copiar Informações</button>
       </div>
       <div class="copy-history" id="copy-history" hidden>
@@ -593,7 +619,7 @@
               </div>
               <div class="field">
                 <label for="numero-interacao">Número da interação</label>
-                <input id="numero-interacao" name="numero-interacao">
+                <input id="numero-interacao" name="numero-interacao" required aria-describedby="action-status">
               </div>
               <div class="field">
                 <label for="numero-incidente">Número do incidente</label>
@@ -1093,6 +1119,7 @@
     const copyHistory = document.getElementById('copy-history');
     const copyHistoryList = document.getElementById('copy-history-list');
     const copyHistoryClear = document.getElementById('copy-history-clear');
+    const requestInformationButton = document.getElementById('request-information-button');
     const COPY_HISTORY_KEY = 'fillticket-copy-history-atendimento';
     const COPY_HISTORY_LIMIT = 20;
     let generatedContactMessage = '';
@@ -1130,6 +1157,7 @@
       });
       formActions.hidden = tab.id === 'tab-reload-page';
       copyButton.hidden = tab.id === 'tab-gestao' || tab.id === 'tab-fraseologia';
+      requestInformationButton.hidden = tab.id !== 'tab-atendimento';
       if (tab.id === 'tab-atendimento') {
         renderCopyHistory();
       } else {
@@ -1457,11 +1485,34 @@
             .map((field) => `${field.label}: ${field.value}`);
 
           return fields.length
-            ? `${title.toLocaleUpperCase('pt-BR')}\n\n${fields.join('\n\n')}`
+            ? fields.join('\n\n')
             : '';
         })
         .filter(Boolean)
         .join('\n\n');
+    }
+
+    function getInformationRequest(panel) {
+      const userFields = Array.from(panel.querySelectorAll('.card'))
+        .sort((first, second) => Number(first.dataset.copyOrder) - Number(second.dataset.copyOrder))
+        .map((card) => {
+          const title = card.querySelector('.section-heading h2')?.textContent.trim();
+          if (title !== 'Dados do usuário') return '';
+
+          const fields = Array.from(card.querySelectorAll('input, select, textarea'))
+            .map((field) => {
+              const label = card.querySelector(`label[for="${field.id}"]`)?.textContent.trim();
+              return label ? `${label}: ` : '';
+            })
+            .filter(Boolean);
+
+          return fields.join('\n');
+        })
+        .filter(Boolean);
+
+      return userFields.length
+        ? `Por favor, me informe os dados abaixo:\n\n${userFields.join('\n\n')}`
+        : '';
     }
 
     document.getElementById('modelo-solucao').addEventListener('change', (event) => {
@@ -1680,11 +1731,44 @@
       status.textContent = 'Registros temporários limpos.';
     });
 
+    document.getElementById('numero-interacao').addEventListener('input', (event) => {
+      if (!event.target.value.trim()) return;
+
+      status.classList.remove('error');
+      event.target.classList.remove('required-error');
+      event.target.removeAttribute('aria-invalid');
+      status.textContent = '';
+    });
+
     copyButton.addEventListener('click', async () => {
       const panel = getActivePanel();
+      if (panel.id === 'panel-atendimento') {
+        const interactionNumber = document.getElementById('numero-interacao');
+        if (!interactionNumber.value.trim()) {
+          status.classList.add('error');
+          status.textContent = 'Preencha o Número da interação. Preenchimento obrigatório para identificação futura.';
+          interactionNumber.classList.add('required-error');
+          interactionNumber.setAttribute('aria-invalid', 'true');
+          interactionNumber.focus();
+          return;
+        }
+
+        status.classList.remove('error');
+        document.getElementById('numero-interacao').classList.remove('required-error');
+        document.getElementById('numero-interacao').removeAttribute('aria-invalid');
+      }
+
       const content = getFilledFields(panel);
       const copied = await copyContent(content, 'Não há campos preenchidos nesta aba.');
       if (copied && panel.id === 'panel-atendimento') addCopyHistoryRecord(panel);
+    });
+
+    requestInformationButton.addEventListener('click', async () => {
+      const panel = getActivePanel();
+      if (panel.id !== 'panel-atendimento') return;
+
+      const content = getInformationRequest(panel);
+      await copyContent(content, 'Não há campos disponíveis para solicitação.');
     });
 
     document.querySelectorAll('[data-copy-target]').forEach((button) => {

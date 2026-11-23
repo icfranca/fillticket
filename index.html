@@ -178,6 +178,105 @@
       font-size: 13px;
     }
 
+    .copy-history {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      background: #fffaf7;
+    }
+
+    .copy-history[hidden] { display: none; }
+
+    .copy-history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .copy-history-title {
+      color: var(--blue-dark);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .copy-history-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .copy-history-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      min-height: 52px;
+      overflow: hidden;
+      border: 1px solid #e4d4c8;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .copy-history-restore,
+    .copy-history-remove,
+    .copy-history-clear {
+      border: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .copy-history-restore {
+      min-width: 0;
+      align-self: stretch;
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .copy-history-restore:hover { background: #fff2e8; }
+
+    .copy-history-summary {
+      display: block;
+      overflow: hidden;
+      color: #333;
+      font-size: 13px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-history-time {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .copy-history-remove {
+      width: 34px;
+      height: 34px;
+      margin-right: 4px;
+      border-radius: 6px;
+      color: #777;
+      font-size: 18px;
+      line-height: 34px;
+    }
+
+    .copy-history-remove:hover { color: #a12616; background: #fdeceb; }
+
+    .copy-history-clear {
+      min-height: 32px;
+      padding: 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .copy-history-clear:hover { color: var(--orange-dark); }
+
     .panel { padding: 28px; }
     .panel[hidden] { display: none; }
 
@@ -397,6 +496,13 @@
         <p class="action-status" id="action-status" role="status" aria-live="polite"></p>
         <button class="action-button" id="new-record-button" type="button">Novo Registro</button>
         <button class="action-button primary" id="copy-button" type="button">Copiar Informações</button>
+      </div>
+      <div class="copy-history" id="copy-history" hidden>
+        <div class="copy-history-header">
+          <span class="copy-history-title">Registros copiados recentemente</span>
+          <button class="copy-history-clear" id="copy-history-clear" type="button">Limpar registros</button>
+        </div>
+        <div class="copy-history-list" id="copy-history-list"></div>
       </div>
 
       <section class="panel" id="panel-atendimento" role="tabpanel" aria-labelledby="tab-atendimento">
@@ -984,6 +1090,11 @@
     const reloadStopButton = document.getElementById('reload-stop');
     const reloadStatus = document.getElementById('reload-status');
     const reloadCountdown = document.getElementById('reload-countdown');
+    const copyHistory = document.getElementById('copy-history');
+    const copyHistoryList = document.getElementById('copy-history-list');
+    const copyHistoryClear = document.getElementById('copy-history-clear');
+    const COPY_HISTORY_KEY = 'fillticket-copy-history-atendimento';
+    const COPY_HISTORY_LIMIT = 20;
     let generatedContactMessage = '';
     let generatedAttemptMessage = '';
     let generatedGreetingMessage = '';
@@ -1019,6 +1130,11 @@
       });
       formActions.hidden = tab.id === 'tab-reload-page';
       copyButton.hidden = tab.id === 'tab-gestao' || tab.id === 'tab-fraseologia';
+      if (tab.id === 'tab-atendimento') {
+        renderCopyHistory();
+      } else {
+        copyHistory.hidden = true;
+      }
       tab.focus();
     }
 
@@ -1397,20 +1513,178 @@
     async function copyContent(text, emptyMessage) {
       if (!text.trim()) {
         status.textContent = emptyMessage;
-        return;
+        return false;
       }
 
       try {
         await writeToClipboard(text);
         status.textContent = 'Conteúdo copiado para a área de transferência.';
+        return true;
       } catch {
         status.textContent = 'Não foi possível copiar. Verifique a permissão da área de transferência.';
+        return false;
       }
     }
 
+    function getCopyHistory() {
+      try {
+        const records = JSON.parse(sessionStorage.getItem(COPY_HISTORY_KEY) || '[]');
+        return Array.isArray(records) ? records : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCopyHistory(records) {
+      try {
+        sessionStorage.setItem(COPY_HISTORY_KEY, JSON.stringify(records));
+      } catch {
+        status.textContent = 'Não foi possível manter o registro temporário nesta sessão.';
+        return;
+      }
+      renderCopyHistory();
+    }
+
+    function getSnapshot(panel) {
+      return Array.from(panel.querySelectorAll('input, select, textarea')).map((field) => ({
+        id: field.id,
+        value: field.value,
+        selectedIndex: field instanceof HTMLSelectElement ? field.selectedIndex : null
+      }));
+    }
+
+    function restoreSnapshot(snapshot) {
+      snapshot.forEach((item) => {
+        const field = document.getElementById(item.id);
+        if (!field) return;
+
+        if (field instanceof HTMLSelectElement) {
+          field.selectedIndex = item.selectedIndex;
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          field.value = item.value;
+          field.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+
+      updateCustomSubjectVisibility();
+      status.textContent = 'Registro recuperado e preenchido.';
+    }
+
+    function getRecordSummary(panel) {
+      const interactionNumber = document.getElementById('numero-interacao').value.trim();
+      return interactionNumber || 'Sem número informado';
+    }
+
+    function renderCopyHistory() {
+      const records = getCopyHistory();
+      copyHistory.hidden = getActivePanel().id !== 'panel-atendimento' || records.length === 0;
+      copyHistoryList.replaceChildren();
+
+      records.forEach((record) => {
+        const item = document.createElement('div');
+        item.className = 'copy-history-item';
+
+        const restoreButton = document.createElement('button');
+        restoreButton.type = 'button';
+        restoreButton.className = 'copy-history-restore';
+
+        const summary = document.createElement('span');
+        summary.className = 'copy-history-summary';
+        summary.textContent = record.summary;
+
+        const time = document.createElement('time');
+        time.className = 'copy-history-time';
+        time.textContent = record.time;
+
+        restoreButton.append(summary, time);
+        restoreButton.addEventListener('click', async () => {
+          restoreSnapshot(record.snapshot);
+          activateTab(document.getElementById('tab-atendimento'));
+          const panel = document.getElementById('panel-atendimento');
+          await copyContent(
+            getFilledFields(panel),
+            'Não há campos preenchidos neste registro.'
+          );
+        });
+
+        const removeButton = document.createElement('button');
+        removeButton.type = 'button';
+        removeButton.className = 'copy-history-remove';
+        removeButton.setAttribute('aria-label', `Excluir registro ${record.summary}`);
+        removeButton.textContent = '×';
+        removeButton.addEventListener('click', () => {
+          saveCopyHistory(getCopyHistory().filter((candidate) => candidate.id !== record.id));
+        });
+
+        item.append(restoreButton, removeButton);
+        copyHistoryList.append(item);
+      });
+    }
+
+    function addCopyHistoryRecord(panel) {
+      const now = new Date();
+      const snapshot = getSnapshot(panel);
+      const interactionField = snapshot.find((item) => item.id === 'numero-interacao');
+      const interactionNumber = interactionField?.value.trim();
+      const records = getCopyHistory();
+
+      if (interactionNumber) {
+        const existingRecord = records.find((record) => {
+          const recordInteraction = record.snapshot.find((item) => item.id === 'numero-interacao');
+          return recordInteraction?.value.trim() === interactionNumber;
+        });
+
+        if (existingRecord) {
+          const updatedRecord = {
+            ...existingRecord,
+            summary: getRecordSummary(panel),
+            time: now.toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+            }),
+            snapshot
+          };
+
+          const recordsWithoutThisIms = records.filter((record) => {
+            const recordInteraction = record.snapshot.find((item) => item.id === 'numero-interacao');
+            return recordInteraction?.value.trim() !== interactionNumber;
+          });
+
+          saveCopyHistory(
+            [updatedRecord, ...recordsWithoutThisIms].slice(0, COPY_HISTORY_LIMIT)
+          );
+          return;
+        }
+      }
+
+      const record = {
+        id: `${now.getTime()}-${Math.random().toString(16).slice(2)}`,
+        summary: getRecordSummary(panel),
+        time: now.toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        snapshot
+      };
+      saveCopyHistory([record, ...records].slice(0, COPY_HISTORY_LIMIT));
+    }
+
+    copyHistoryClear.addEventListener('click', () => {
+      sessionStorage.removeItem(COPY_HISTORY_KEY);
+      renderCopyHistory();
+      status.textContent = 'Registros temporários limpos.';
+    });
+
     copyButton.addEventListener('click', async () => {
-      const content = getFilledFields(getActivePanel());
-      await copyContent(content, 'Não há campos preenchidos nesta aba.');
+      const panel = getActivePanel();
+      const content = getFilledFields(panel);
+      const copied = await copyContent(content, 'Não há campos preenchidos nesta aba.');
+      if (copied && panel.id === 'panel-atendimento') addCopyHistoryRecord(panel);
     });
 
     document.querySelectorAll('[data-copy-target]').forEach((button) => {
@@ -1459,6 +1733,8 @@
         activateTab(tabs[(index + direction + tabs.length) % tabs.length]);
       });
     });
+
+    renderCopyHistory();
   </script>
 </body>
 </html>

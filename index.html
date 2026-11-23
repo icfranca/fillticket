@@ -1485,7 +1485,7 @@
             .map((field) => `${field.label}: ${field.value}`);
 
           return fields.length
-            ? fields.join('\n\n')
+            ? `${title === 'Dados do usuário' ? '\n' : ''}${title.toLocaleUpperCase('pt-BR')}\n\n${fields.join('\n\n')}`
             : '';
         })
         .filter(Boolean)
